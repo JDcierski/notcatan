@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hexlands - play Catan-style games with friends</title>
+<meta name="description" content="Free peer-to-peer hex-island trading game for any number of players. No server, no sign-up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,6 88,28 88,72 50,94 12,72 12,28' fill='%23d9a441' stroke='%23123' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <div class="home-card">
+      <div class="logo"><svg viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"><polygon points="0,-1 .87,-.5 .87,.5 0,1 -.87,.5 -.87,-.5" fill="#d9a441" stroke="#0f2a33" stroke-width=".09"/><text y=".28" text-anchor="middle" font-size=".9">⬡</text></svg></div>
+      <h1>Hexlands</h1>
+      <p class="tag">Settle, trade and build. Play with as many friends as you like - the board grows with the table.</p>
+
+      <div id="resumeBox"></div>
+
+      <label class="field">Your name
+        <input id="nameInput" maxlength="16" placeholder="e.g. Alex" autocomplete="nickname">
+      </label>
+
+      <div class="home-actions">
+        <button class="btn primary big" data-do="create">Create a game</button>
+        <div class="or">or join a friend</div>
+        <div class="join-row">
+          <input id="codeInput" maxlength="5" placeholder="ROOM CODE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+          <button class="btn big" data-do="join">Join</button>
+        </div>
+      </div>
+      <div id="homeMsg" class="msg" role="status"></div>
+
+      <details class="how">
+        <summary>How does this work without a server?</summary>
+        <p>One player (the host) creates the game and shares a 5-letter code or link. Everyone else's browser connects <b>directly</b> to the host's using WebRTC. The host's browser runs the rules and keeps everyone's hidden cards private, so <b>the host needs to keep their tab open</b>. If the host refreshes, they can resume the same game from this page.</p>
+        <p>Board sizes: 2-4 players use the classic 19-hex island, 5-6 use the 30-hex extension board (with a Special Building Phase), and 7+ players get an even bigger island with more resources, ports and development cards.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ LOBBY ============ -->
+  <section id="lobby" class="screen" hidden>
+    <div class="lobby-grid">
+      <div class="panel">
+        <div class="room-head">
+          <div>
+            <div class="small">Room code</div>
+            <div id="roomCode" class="room-code">-----</div>
+          </div>
+          <div class="room-btns">
+            <button class="btn" data-do="copyLink">Copy invite link</button>
+            <button class="btn ghost" data-do="leave">Leave</button>
+          </div>
+        </div>
+        <div id="netStatus" class="netstatus"></div>
+        <h3>Players <span id="playerCount" class="pill"></span></h3>
+        <div id="memberList" class="members"></div>
+        <div id="boardNote" class="note"></div>
+      </div>
+      <div class="panel">
+        <div id="hostOpts"></div>
+        <h3>Chat</h3>
+        <div id="chatLobby" class="chatbox"></div>
+        <form class="chatform" data-chat>
+          <input maxlength="300" placeholder="Say something..." autocomplete="off">
+          <button class="btn">Send</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen" hidden>
+    <div class="topbar">
+      <div id="status" class="status"></div>
+      <div id="diceBox" class="dicebox"></div>
+      <div class="topbtns">
+        <span id="netBadge" class="netbadge"></span>
+        <button class="btn small ghost" data-do="toggleSide" id="sideBtn">Players &amp; chat</button>
+        <button class="btn small ghost" data-do="leave">Leave</button>
+      </div>
+    </div>
+    <div class="game-grid">
+      <div class="main-col">
+        <div id="offer"></div>
+        <div id="boardWrap" class="board-wrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div id="dock" class="dock">
+          <div id="hand" class="hand"></div>
+          <div id="actions" class="actions"></div>
+          <div id="tradePanel"></div>
+        </div>
+      </div>
+      <aside class="side-col" id="side">
+        <div id="players" class="players"></div>
+        <div class="tabs">
+          <button class="tab active" data-do="tab" data-tab="log">Game log</button>
+          <button class="tab" data-do="tab" data-tab="chat">Chat <span id="chatDot" class="dot" hidden></span></button>
+        </div>
+        <div id="logBox" class="logbox"></div>
+        <div id="chatBox" class="chatbox" hidden></div>
+        <form class="chatform" data-chat hidden id="chatFormGame">
+          <input maxlength="300" placeholder="Say something..." autocomplete="off">
+          <button class="btn">Send</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="game.js"></script>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
