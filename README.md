@@ -1,15 +1,6 @@
 # Hexlands
 
 A free, serverless, browser-based hex-island trading game for any number of friends.
-It runs on plain static hosting (GitHub Pages is perfect): there is no backend to run or pay for.
-
-## Put it online with GitHub Pages (about 2 minutes)
-
-1. Create a new GitHub repository (public is simplest) and upload everything in this folder
-   (`index.html`, `app.js`, `game.js`, `board3d.js`, `net.js`, `config.js`, `style.css`, the `vendor/` folder, and optionally `test/` and this README).
-2. In the repo go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and save.
-4. After a minute your game is live at `https://<your-username>.github.io/<repo-name>/`.
 
 Send that link to your friends. Nothing else to install or host.
 
@@ -62,18 +53,6 @@ Full base game: setup (snake order, second settlement pays out), dice and produc
 roads/settlements/cities with the real piece limits and the distance rule, longest road (with road-breaking), largest army,
 development cards (knight, road building, year of plenty, monopoly, victory points; not playable the turn they are bought; one per turn),
 player trading, bank trading, 3:1 and 2:1 harbours, and the 5-6 player Special Building Phase.
-The game ends the moment a player reaches the target on their own turn.
-
-## Tests
-
-The rules engine has no dependencies and also runs in Node:
-
-```
-node test/sim.js          # bot-played games at 2-12 players with consistency checks
-node test/e2e3d.js 3      # browser test of the 3D board (needs Playwright), arg = players
-```
-
-The browser tests (`test/e2e*.js`) use Playwright with a small in-memory stand-in for PeerJS (`test/mockpeer.js`) and are only for development.
 
 ## Files
 
