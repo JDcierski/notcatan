@@ -25,6 +25,7 @@
     chat: [], chatInit: false, mode: null, tradeOpen: false, draft: { give: {}, get: {} },
     bank: { give: 'wood', get: 'brick' }, tab: 'log', modal: null, disc: {}, palette: false,
     dismissOver: false, netState: '', netDetail: '', flashNum: null, diceKey: '', screen: 'home', sidebar: false,
+    can3d: false, pref3d: true, b3d: null, b3dSig: '',
   };
   window.__S = S; // handy for debugging / tests
 
@@ -47,6 +48,7 @@
   const showScreen = (id) => {
     S.screen = id;
     ['home', 'lobby', 'game'].forEach((s) => ($('#' + s).hidden = s !== id));
+    if (S.b3d) S.b3d.setActive(id === 'game' && use3d());
     window.scrollTo(0, 0);
   };
 
@@ -77,7 +79,7 @@
     if (S.net) safe(() => S.net.close());
     Object.assign(S, {
       net: null, role: null, code: '', lobby: null, board: null, boardSig: '', view: null, chat: [], chatInit: false, mode: null,
-      tradeOpen: false, draft: { give: {}, get: {} }, modal: null, disc: {}, palette: false, dismissOver: false, netState: '', netDetail: '', diceKey: '', flashNum: null,
+      tradeOpen: false, draft: { give: {}, get: {} }, modal: null, disc: {}, palette: false, dismissOver: false, netState: '', netDetail: '', diceKey: '', flashNum: null, b3dSig: '',
     });
     safe(() => sessionStorage.removeItem(AUTO_KEY));
   }
@@ -319,9 +321,40 @@
   }
 
   /* ---- board ---- */
+  const use3d = () => S.can3d && S.pref3d;
+
   function renderBoard() {
     const B = S.board, v = S.view;
     if (!B || !v) return;
+    const want3d = use3d();
+    $('#board3d').hidden = !want3d;
+    $('#board').hidden = want3d;
+    $('#viewBtns').hidden = !S.can3d;
+    $('#hint3d').hidden = !want3d;
+    document.querySelectorAll('.only3d').forEach((b) => { b.hidden = !want3d; });
+    $('#viewToggle').textContent = want3d ? '2D' : '3D';
+    $('#viewToggle').title = want3d ? 'Switch to the flat 2D board' : 'Switch to the 3D board';
+    if (want3d) {
+      if (!S.b3d) {
+        try { S.b3d = new window.Board3D($('#boardWrap'), $('#board3d'), onPick3d); }
+        catch (e) { console.warn('3D unavailable, using the flat board:', e); S.can3d = false; return renderBoard(); }
+      }
+      if (S.b3dSig !== S.boardSig) { S.b3d.setBoard(B); S.b3dSig = S.boardSig; }
+      S.b3d.setActive(S.screen === 'game');
+      S.b3d.update(v, targets(), S.flashNum);
+      return;
+    }
+    if (S.b3d) S.b3d.setActive(false);
+    renderBoard2d();
+  }
+
+  function onPick3d(p) {
+    const el = { dataset: { id: p.id } };
+    if (p.type === 'vtx') Do.vtx(el); else if (p.type === 'edge') Do.edge(el); else if (p.type === 'hex') Do.hex(el);
+  }
+
+  function renderBoard2d() {
+    const B = S.board, v = S.view;
     const V = B.vertices;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     V.forEach((p) => { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
@@ -641,6 +674,13 @@
     kick: (el) => send({ t: 'kick', idx: +el.dataset.i }),
     start: () => send({ t: 'startGame' }),
     toggleSide: () => { document.body.classList.toggle('side-hidden'); },
+    toggleView: () => {
+      S.pref3d = !S.pref3d;
+      Net.store.set('hexlands.view', S.pref3d ? '3d' : '2d');
+      if (S.view) renderBoard();
+    },
+    viewReset: () => { if (S.b3d) S.b3d.resetView(); },
+    viewRot: (el) => { if (S.b3d) S.b3d.rotate(+el.dataset.d); },
     tab: (el) => {
       S.tab = el.dataset.tab;
       document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t === el));
@@ -738,6 +778,8 @@
 
   /* ----------------------------------------------------------------- init */
   function init() {
+    S.can3d = !!(window.Board3D && window.Board3D.supported());
+    S.pref3d = Net.store.get('hexlands.view') !== '2d';
     const name = Net.store.get(NAME_KEY);
     if (name) $('#nameInput').value = name;
     const room = new URLSearchParams(location.search).get('room');

@@ -6,7 +6,7 @@ It runs on plain static hosting (GitHub Pages is perfect): there is no backend t
 ## Put it online with GitHub Pages (about 2 minutes)
 
 1. Create a new GitHub repository (public is simplest) and upload everything in this folder
-   (`index.html`, `app.js`, `game.js`, `net.js`, `config.js`, `style.css`, and optionally `test/` and this README).
+   (`index.html`, `app.js`, `game.js`, `board3d.js`, `net.js`, `config.js`, `style.css`, the `vendor/` folder, and optionally `test/` and this README).
 2. In the repo go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and save.
 4. After a minute your game is live at `https://<your-username>.github.io/<repo-name>/`.
@@ -30,6 +30,16 @@ Send that link to your friends. Nothing else to install or host.
 | 7+ | 37, 61, ... hexes | keeps growing: more resources, harbours, development cards and number tokens |
 
 The room can hold up to 24 players.
+
+## 3D board
+
+The board is 3D by default: chunky tiles with trees, hills, sheep, wheat, mountains and dunes, number tokens, harbours, and animated roads, settlements, cities and robber.
+
+- **Rotate:** drag. **Zoom:** scroll wheel or pinch. **Pan:** right-drag, shift-drag or two fingers.
+- Buttons on the board: rotate 45 degrees either way, reset view, and **2D** / **3D** to switch to the flat board (your choice is remembered).
+- You place pieces, move the robber and so on by clicking the glowing spots on the 3D board, exactly like the flat one.
+- If a device has no WebGL, the game falls back to the flat board automatically.
+- Rendering uses Three.js r149 (MIT licence), included in `vendor/` so nothing extra is downloaded.
 
 ## How it works without a server
 
@@ -60,6 +70,7 @@ The rules engine has no dependencies and also runs in Node:
 
 ```
 node test/sim.js          # bot-played games at 2-12 players with consistency checks
+node test/e2e3d.js 3      # browser test of the 3D board (needs Playwright), arg = players
 ```
 
 The browser tests (`test/e2e*.js`) use Playwright with a small in-memory stand-in for PeerJS (`test/mockpeer.js`) and are only for development.
@@ -67,6 +78,8 @@ The browser tests (`test/e2e*.js`) use Playwright with a small in-memory stand-i
 ## Files
 
 - `game.js` - the rules engine (runs in the host's browser)
+- `board3d.js` - the 3D board renderer
+- `vendor/three.min.js` - Three.js r149 (+ `THREE-LICENSE`)
 - `net.js` - peer-to-peer rooms, reconnects, save/resume
 - `app.js`, `index.html`, `style.css` - the interface
 - `config.js` - optional TURN / custom matchmaking settings

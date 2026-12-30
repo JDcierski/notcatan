@@ -87,7 +87,17 @@
     <div class="game-grid">
       <div class="main-col">
         <div id="offer"></div>
-        <div id="boardWrap" class="board-wrap"><svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div id="boardWrap" class="board-wrap">
+          <svg id="board" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+          <canvas id="board3d" hidden aria-label="3D game board"></canvas>
+          <div class="viewbtns" id="viewBtns" hidden>
+            <button class="btn small only3d" data-do="viewRot" data-d="-45" title="Rotate left" aria-label="Rotate left">⟲</button>
+            <button class="btn small only3d" data-do="viewRot" data-d="45" title="Rotate right" aria-label="Rotate right">⟳</button>
+            <button class="btn small only3d" data-do="viewReset" title="Reset camera" aria-label="Reset camera">⌖</button>
+            <button class="btn small" data-do="toggleView" id="viewToggle" title="Switch between 3D and flat board">2D</button>
+          </div>
+          <div class="hint3d" id="hint3d" hidden>Drag to rotate · scroll or pinch to zoom · right-drag to pan</div>
+        </div>
         <div id="dock" class="dock">
           <div id="hand" class="hand"></div>
           <div id="actions" class="actions"></div>
@@ -115,6 +125,8 @@
 <div id="toasts" aria-live="polite"></div>
 
 <script src="game.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="board3d.js"></script>
 <script src="config.js"></script>
 <script src="net.js"></script>
 <script src="app.js"></script>

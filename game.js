@@ -834,10 +834,7 @@ class Game {
   }
 
   /* ---- persistence ---- */
-  toJSON() {
-    const o = Object.assign({}, this);
-    return o;
-  }
+  toJSON() { return Object.assign({}, this); }
   static restore(data) {
     const g = Object.create(Game.prototype);
     Object.assign(g, typeof data === 'string' ? JSON.parse(data) : data);
