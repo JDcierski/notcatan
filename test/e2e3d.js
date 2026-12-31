@@ -21,7 +21,7 @@ const errors = []; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + 
   await host.click('[data-do=start]');
   for (const p of pages) await p.waitForSelector('#game:not([hidden])', { timeout: 10000 });
   await host.waitForTimeout(800);
-  ok(await host.evaluate(() => !!window.__S.b3d && !document.querySelector('#board3d').hidden && document.querySelector('#board').hidden), '3D board is the default view');
+  ok(await host.evaluate(() => !!window.__S.b3d && !document.querySelector('#board3d').hidden && document.querySelector('#board').hasAttribute('hidden')), '3D board is the default view');
   const size = await host.evaluate(() => { const c = document.querySelector('#board3d'); return [c.clientWidth, c.clientHeight]; });
   ok(size[0] > 300 && size[1] > 300, `canvas has a real size ${size.join('x')}`);
   await host.screenshot({ path: `${SHOTS}/3d-start-${N}.png` });

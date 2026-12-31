@@ -328,7 +328,7 @@
     if (!B || !v) return;
     const want3d = use3d();
     $('#board3d').hidden = !want3d;
-    $('#board').hidden = want3d;
+    $('#board').toggleAttribute('hidden', want3d); // SVG elements have no .hidden property
     $('#viewBtns').hidden = !S.can3d;
     $('#hint3d').hidden = !want3d;
     document.querySelectorAll('.only3d').forEach((b) => { b.hidden = !want3d; });
@@ -673,7 +673,7 @@
     pickColor: (el) => { send({ t: 'profile', color: el.dataset.c }); S.palette = false; },
     kick: (el) => send({ t: 'kick', idx: +el.dataset.i }),
     start: () => send({ t: 'startGame' }),
-    toggleSide: () => { document.body.classList.toggle('side-hidden'); },
+    toggleSide: () => { document.body.classList.toggle('side-open'); },
     toggleView: () => {
       S.pref3d = !S.pref3d;
       Net.store.set('hexlands.view', S.pref3d ? '3d' : '2d');

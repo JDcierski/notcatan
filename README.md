@@ -1,4 +1,4 @@
-# Hexlands (total not catan)
+# Hexlands (total not catan).
 
 A free, serverless, browser-based hex-island trading game for any number of friends.
 
